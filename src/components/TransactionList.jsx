@@ -19,25 +19,32 @@ function IconButton({ label, onClick, children, danger }) {
 
 export default function TransactionList({ transactions, editingId, onEdit, onDelete }) {
   if (transactions.length === 0) {
-    return <p className="py-10 text-center text-sm text-slate-400">Gösterilecek işlem yok.</p>
+    return (
+      <div className="py-10 text-center">
+        <p className="text-3xl" aria-hidden="true">🔍</p>
+        <p className="mt-2 text-sm text-slate-400">Gösterilecek işlem yok.</p>
+      </div>
+    )
   }
 
   return (
-    <ul className="divide-y divide-slate-100">
+    <ul className="space-y-1">
       {transactions.map((t) => {
         const cat = getCategory(t.category)
         const isIncome = t.type === 'gelir'
         return (
           <li
             key={t.id}
-            className={`flex items-center gap-3 px-1 py-3 ${editingId === t.id ? 'bg-teal-50/60' : ''}`}
+            className={`group flex items-center gap-3 rounded-xl px-2 py-2.5 transition hover:bg-violet-50/60 ${
+              editingId === t.id ? 'bg-violet-50 ring-1 ring-violet-300' : ''
+            }`}
           >
             <span
-              className="flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
-              style={{ backgroundColor: cat.color }}
+              className="flex size-11 shrink-0 items-center justify-center rounded-2xl text-xl"
+              style={{ backgroundColor: `${cat.color}22`, boxShadow: `inset 0 0 0 1px ${cat.color}33` }}
               aria-hidden="true"
             >
-              {cat.label.charAt(0)}
+              {cat.icon}
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-slate-800">{t.note || cat.label}</p>
@@ -46,7 +53,9 @@ export default function TransactionList({ transactions, editingId, onEdit, onDel
               </p>
             </div>
             <span
-              className={`text-sm font-semibold tabular-nums ${isIncome ? 'text-emerald-700' : 'text-slate-800'}`}
+              className={`rounded-lg px-2 py-1 text-sm font-bold tabular-nums ${
+                isIncome ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+              }`}
             >
               {isIncome ? '+' : '−'}
               {formatMoney(t.amount)}

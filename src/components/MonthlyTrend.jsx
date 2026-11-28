@@ -17,7 +17,7 @@ export default function MonthlyTrend({ transactions, month, onSelectMonth }) {
 
   return (
     <div>
-      <div className="flex h-40 items-end gap-2">
+      <div className="flex h-44 items-end gap-2">
         {data.map((d) => {
           const active = d.month === month
           return (
@@ -26,17 +26,17 @@ export default function MonthlyTrend({ transactions, month, onSelectMonth }) {
               type="button"
               onClick={() => onSelectMonth(d.month)}
               title={`${formatShortMonth(d.month)}: gelir ${formatMoney(d.income)}, gider ${formatMoney(d.expense)}`}
-              className={`group flex h-full flex-1 flex-col justify-end rounded-md px-1 pt-1 transition ${
-                active ? 'bg-slate-100' : 'hover:bg-slate-50'
+              className={`group flex h-full flex-1 flex-col justify-end rounded-xl px-1 pt-1 transition ${
+                active ? 'bg-violet-100/70 ring-1 ring-violet-200' : 'hover:bg-slate-50'
               }`}
             >
               <div className="flex h-full items-end justify-center gap-1">
                 <div
-                  className="w-full max-w-4 rounded-t bg-emerald-600/80"
+                  className="w-full max-w-5 rounded-t-lg bg-gradient-to-t from-emerald-500 to-teal-300 transition-all duration-500"
                   style={{ height: `${(d.income / max) * 100}%` }}
                 />
                 <div
-                  className="w-full max-w-4 rounded-t bg-rose-600/80"
+                  className="w-full max-w-5 rounded-t-lg bg-gradient-to-t from-rose-500 to-orange-300 transition-all duration-500"
                   style={{ height: `${(d.expense / max) * 100}%` }}
                 />
               </div>
@@ -49,7 +49,7 @@ export default function MonthlyTrend({ transactions, month, onSelectMonth }) {
           <span
             key={d.month}
             className={`flex-1 text-center text-xs capitalize ${
-              d.month === month ? 'font-semibold text-slate-800' : 'text-slate-400'
+              d.month === month ? 'font-bold text-violet-700' : 'text-slate-400'
             }`}
           >
             {formatShortMonth(d.month)}
@@ -58,10 +58,10 @@ export default function MonthlyTrend({ transactions, month, onSelectMonth }) {
       </div>
       <div className="mt-3 flex justify-center gap-4 text-xs text-slate-500">
         <span className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm bg-emerald-600/80" /> Gelir
+          <span className="size-2.5 rounded-full bg-gradient-to-t from-emerald-500 to-teal-300" /> Gelir
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm bg-rose-600/80" /> Gider
+          <span className="size-2.5 rounded-full bg-gradient-to-t from-rose-500 to-orange-300" /> Gider
         </span>
       </div>
     </div>

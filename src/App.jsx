@@ -9,11 +9,20 @@ import { currentMonthKey, formatMonth, shiftMonth } from './lib/format.js'
 import { newId, useTransactions } from './lib/storage.js'
 import { createSampleData } from './lib/sampleData.js'
 
-function Panel({ title, action, children, className = '' }) {
+function Panel({ title, icon, action, children, className = '' }) {
   return (
-    <section className={`rounded-xl border border-slate-200 bg-white p-5 ${className}`}>
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold text-slate-800">{title}</h2>
+    <section
+      className={`animate-pop-in rounded-2xl border border-white/70 bg-white/85 p-5 shadow-xl shadow-violet-500/5 backdrop-blur ${className}`}
+    >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 text-base font-bold text-slate-800">
+          {icon && (
+            <span className="flex size-8 items-center justify-center rounded-xl bg-violet-100 text-base" aria-hidden="true">
+              {icon}
+            </span>
+          )}
+          {title}
+        </h2>
         {action}
       </div>
       {children}
@@ -127,30 +136,38 @@ export default function App() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">Harcama Takip</h1>
-          <p className="text-sm text-slate-500">Gelir ve giderlerini aylık olarak takip et.</p>
+      <header className="relative mb-6 flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-3xl bg-gradient-to-r from-violet-600 via-fuchsia-500 to-orange-400 px-6 py-7 text-white shadow-xl shadow-fuchsia-500/20 sm:px-8">
+        <div className="pointer-events-none absolute -top-16 left-1/3 size-48 rounded-full bg-white/10 blur-2xl" />
+        <div className="pointer-events-none absolute -right-10 -bottom-20 size-56 rounded-full bg-yellow-300/20 blur-2xl" />
+
+        <div className="relative flex items-center gap-4">
+          <span className="flex size-14 items-center justify-center rounded-2xl bg-white/20 text-3xl shadow-inner" aria-hidden="true">
+            👛
+          </span>
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Harcama Takip</h1>
+            <p className="text-sm text-white/85">Paranın nereye gittiğini gör, bütçeni kontrol et.</p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1">
+        <div className="relative flex items-center gap-1 rounded-2xl bg-white/20 p-1 backdrop-blur">
           <button
             type="button"
             onClick={() => changeMonth(shiftMonth(month, -1))}
             aria-label="Önceki ay"
-            className="rounded-md p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+            className="rounded-xl p-2 text-white transition hover:bg-white/20"
           >
             <svg viewBox="0 0 20 20" fill="currentColor" className="size-4">
               <path fillRule="evenodd" d="M12.8 4.2a.75.75 0 0 1 0 1.06L8.06 10l4.74 4.74a.75.75 0 1 1-1.06 1.06l-5.27-5.27a.75.75 0 0 1 0-1.06l5.27-5.27a.75.75 0 0 1 1.06 0Z" clipRule="evenodd" />
             </svg>
           </button>
-          <span className="w-32 text-center text-sm font-medium text-slate-800">{formatMonth(month)}</span>
+          <span className="w-32 text-center text-sm font-bold">{formatMonth(month)}</span>
           <button
             type="button"
             onClick={() => changeMonth(shiftMonth(month, 1))}
             disabled={isCurrentMonth}
             aria-label="Sonraki ay"
-            className="rounded-md p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:pointer-events-none disabled:opacity-30"
+            className="rounded-xl p-2 text-white transition hover:bg-white/20 disabled:pointer-events-none disabled:opacity-30"
           >
             <svg viewBox="0 0 20 20" fill="currentColor" className="size-4">
               <path fillRule="evenodd" d="M7.2 15.8a.75.75 0 0 1 0-1.06L11.94 10 7.2 5.26A.75.75 0 1 1 8.26 4.2l5.27 5.27a.75.75 0 0 1 0 1.06l-5.27 5.27a.75.75 0 0 1-1.06 0Z" clipRule="evenodd" />
@@ -160,7 +177,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => changeMonth(currentMonthKey())}
-              className="ml-1 rounded-md px-2 py-1 text-xs font-medium text-teal-700 transition hover:bg-teal-50"
+              className="ml-1 rounded-xl bg-white px-2.5 py-1.5 text-xs font-bold text-fuchsia-600 transition hover:bg-white/90"
             >
               Bu ay
             </button>
@@ -176,11 +193,11 @@ export default function App() {
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[340px_1fr]">
         <div className="space-y-4">
-          <Panel title={editing ? 'İşlemi düzenle' : 'Yeni işlem'}>
+          <Panel title={editing ? 'İşlemi düzenle' : 'Yeni işlem'} icon={editing ? '✏️' : '➕'}>
             <TransactionForm editing={editing} onSubmit={handleSubmit} onCancel={() => setEditing(null)} />
           </Panel>
 
-          <Panel title="Kategorilere göre gider">
+          <Panel title="Kategorilere göre gider" icon="🍩">
             <CategoryBreakdown
               transactions={monthList}
               selected={categoryFilter}
@@ -193,24 +210,25 @@ export default function App() {
         </div>
 
         <div className="space-y-4">
-          <Panel title="Son 6 ay">
+          <Panel title="Son 6 ay" icon="📊">
             <MonthlyTrend transactions={transactions} month={month} onSelectMonth={changeMonth} />
           </Panel>
 
           <Panel
             title="İşlemler"
+            icon="🧾"
             action={
               <div className="flex items-center gap-2">
                 {monthList.length > 0 && (
                   <button
                     type="button"
                     onClick={() => downloadCsv(monthList, month)}
-                    className="rounded-md px-2 py-1 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                    className="rounded-xl bg-violet-100 px-3 py-1.5 text-xs font-semibold text-violet-700 transition hover:bg-violet-200"
                   >
-                    CSV indir
+                    ⬇ CSV indir
                   </button>
                 )}
-                <div className="flex rounded-lg bg-slate-100 p-0.5 text-xs" role="group" aria-label="Türe göre filtrele">
+                <div className="flex rounded-xl bg-slate-100 p-1 text-xs" role="group" aria-label="Türe göre filtrele">
                   {[
                     ['hepsi', 'Hepsi'],
                     ['gider', 'Gider'],
@@ -224,8 +242,10 @@ export default function App() {
                         setCategoryFilter(null)
                       }}
                       aria-pressed={typeFilter === value}
-                      className={`rounded-md px-2.5 py-1 font-medium transition ${
-                        typeFilter === value ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                      className={`rounded-lg px-3 py-1 font-semibold transition ${
+                        typeFilter === value
+                          ? 'bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white shadow-sm'
+                          : 'text-slate-500 hover:text-slate-700'
                       }`}
                     >
                       {label}
@@ -241,7 +261,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setCategoryFilter(null)}
-                  className="flex items-center gap-1 rounded-full bg-teal-50 px-2 py-0.5 font-medium text-teal-800 hover:bg-teal-100"
+                  className="flex items-center gap-1 rounded-full bg-fuchsia-100 px-2.5 py-0.5 font-semibold text-fuchsia-700 hover:bg-fuchsia-200"
                 >
                   {filterLabel} <span aria-hidden="true">×</span>
                   <span className="sr-only">filtresini kaldır</span>
@@ -251,12 +271,13 @@ export default function App() {
 
             {transactions.length === 0 ? (
               <div className="py-10 text-center">
-                <p className="text-sm text-slate-500">Henüz hiç işlem eklemedin.</p>
+                <p className="text-5xl" aria-hidden="true">🪙</p>
+                <p className="mt-3 text-sm font-semibold text-slate-600">Henüz hiç işlem eklemedin.</p>
                 <p className="mt-1 text-xs text-slate-400">Soldaki formdan ilk işlemini ekle ya da örnek verilerle dene.</p>
                 <button
                   type="button"
                   onClick={loadSample}
-                  className="mt-4 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                  className="mt-4 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-500 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-fuchsia-500/30 transition hover:brightness-110"
                 >
                   Örnek verileri yükle
                 </button>
@@ -285,10 +306,10 @@ export default function App() {
       {undo && (
         <div
           role="status"
-          className="fixed inset-x-0 bottom-5 mx-auto flex w-fit items-center gap-4 rounded-lg bg-slate-900 px-4 py-2.5 text-sm text-white shadow-lg"
+          className="fixed inset-x-0 bottom-5 mx-auto flex w-fit items-center gap-4 animate-pop-in rounded-2xl bg-slate-900 px-5 py-3 text-sm text-white shadow-xl"
         >
           İşlem silindi.
-          <button type="button" onClick={handleUndo} className="font-semibold text-teal-300 hover:text-teal-200">
+          <button type="button" onClick={handleUndo} className="font-bold text-fuchsia-300 hover:text-fuchsia-200">
             Geri al
           </button>
         </div>

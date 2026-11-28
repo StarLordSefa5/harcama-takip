@@ -66,27 +66,32 @@ export default function TransactionForm({ editing, onSubmit, onCancel }) {
 
   const isGider = form.type === 'gider'
   const inputBase =
-    'w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15'
+    'w-full rounded-xl border bg-slate-50/60 px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-violet-500 focus:bg-white focus:ring-4 focus:ring-violet-500/15'
   const border = (field) => (errors[field] ? 'border-rose-400' : 'border-slate-200')
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
-      <div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1" role="group" aria-label="İşlem türü">
-        {['gider', 'gelir'].map((type) => (
-          <button
-            key={type}
-            type="button"
-            onClick={() => switchType(type)}
-            aria-pressed={form.type === type}
-            className={`rounded-md py-1.5 text-sm font-medium transition ${
-              form.type === type
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-500 hover:text-slate-700'
-            }`}
-          >
-            {type === 'gider' ? 'Gider' : 'Gelir'}
-          </button>
-        ))}
+      <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="İşlem türü">
+        {['gider', 'gelir'].map((type) => {
+          const active = form.type === type
+          const activeStyle =
+            type === 'gider'
+              ? 'bg-gradient-to-r from-rose-500 to-orange-400 text-white shadow-md shadow-rose-500/30'
+              : 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/30'
+          return (
+            <button
+              key={type}
+              type="button"
+              onClick={() => switchType(type)}
+              aria-pressed={active}
+              className={`rounded-lg py-2 text-sm font-semibold transition ${
+                active ? activeStyle : 'text-slate-500 hover:text-slate-700'
+              }`}
+            >
+              {type === 'gider' ? '💸 Gider' : '💰 Gelir'}
+            </button>
+          )
+        })}
       </div>
 
       <div>
@@ -119,7 +124,7 @@ export default function TransactionForm({ editing, onSubmit, onCancel }) {
           >
             {CATEGORIES[form.type].map((c) => (
               <option key={c.id} value={c.id}>
-                {c.label}
+                {c.icon} {c.label}
               </option>
             ))}
           </select>
@@ -159,7 +164,11 @@ export default function TransactionForm({ editing, onSubmit, onCancel }) {
       <div className="flex gap-2">
         <button
           type="submit"
-          className="flex-1 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+          className={`flex-1 rounded-xl bg-gradient-to-r px-4 py-2.5 text-sm font-semibold text-white shadow-md transition hover:brightness-110 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 ${
+            isGider
+              ? 'from-rose-500 to-orange-400 shadow-rose-500/30'
+              : 'from-emerald-500 to-teal-500 shadow-emerald-500/30'
+          }`}
         >
           {editing ? 'Değişiklikleri kaydet' : isGider ? 'Gider ekle' : 'Gelir ekle'}
         </button>
@@ -167,7 +176,7 @@ export default function TransactionForm({ editing, onSubmit, onCancel }) {
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+            className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
           >
             Vazgeç
           </button>
